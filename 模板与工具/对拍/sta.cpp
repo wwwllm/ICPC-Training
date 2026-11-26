@@ -15,43 +15,53 @@ using namespace std;
 using i64 = long long;
 using PII = pair<int, int>;
 
+vector<pair<array<int, 6>, int>>
+    D = {
+        {{3, 0, 0, 0, 0, 0}, 1000},
+        {{0, 3, 0, 0, 0, 0}, 200},
+        {{0, 0, 3, 0, 0, 0}, 300},
+        {{0, 0, 0, 3, 0, 0}, 400},
+        {{0, 0, 0, 0, 3, 0}, 500},
+        {{0, 0, 0, 0, 0, 3}, 600},
+        {{1, 1, 1, 1, 1, 1}, 1500},
+        {{0, 1, 1, 1, 1, 1}, 750},
+        {{1, 1, 1, 1, 1, 0}, 500},
+        {{1, 0, 0, 0, 0, 0}, 100},
+        {{0, 0, 0, 0, 1, 0}, 50}};
 void solve()
 {
-    int n, k;
-    cin >> n >> k;
-
-    vector<int> a(n);
-
-    for (int i = 0; i < n; i++)
+    array<int, 6> a;
+    for (int i = 0; i < 6; i++)
+    {
         cin >> a[i];
-
-    auto mex = [&](vector<int> &t) -> int
-    {
-        bool vis[4] = {};
-        for (int x : t)
-            if (x <= 3)
-                vis[x] = true;
-        for (int i = 0;; ++i)
-            if (!vis[i])
-                return i;
-    };
-
-    for (int i = 1; i <= k; i++)
-    {
-        vector<int> b;
-        for (int j = 0; j < n; j++)
-        {
-            vector<int> tmp;
-            tmp.push_back(a[j]);
-            tmp.push_back(a[(j + 1) % n]);
-            tmp.push_back(a[(j - 1 + n) % n]);
-            b.push_back(mex(tmp));
-        }
-        a = b;
     }
-    for (int item : a)
-        cout << item << ' ';
-    cout << '\n';
+    map<array<int, 6>, int> mp;
+    auto dfs = [&](auto &&self, array<int, 6> &a) -> int
+    {
+        if (mp.count(a))
+            return mp[a];
+        int res = 0;
+        for (auto [d, val] : D)
+        {
+            bool ok = 1;
+            for (int i = 0; i < 6 && ok; i++)
+            {
+                if (a[i] < d[i])
+                    ok = 0;
+            }
+            if (!ok)
+                continue;
+            for (int i = 0; i < 6; i++)
+            {
+                a[i] -= d[i];
+            }
+            res = max(res, self(self, a) + val);
+            for (int i = 0; i < 6; i++)
+                a[i] += d[i];
+        }
+        return mp[a] = res;
+    };
+    cout << dfs(dfs, a) << '\n';
 }
 
 int main()
@@ -60,7 +70,7 @@ int main()
     cin.tie(nullptr);
 
     int T = 1;
-    // cin >> T;
+    cin >> T;
     while (T--)
     {
         solve();

@@ -2,9 +2,9 @@
 
 # 1. 编译三个 C++ 文件
 echo "Compiling..."
-g++ rand.cpp -o rand -O2 -std=c++20
-g++ sta.cpp -o sta -O2 -std=c++20
-g++ test.cpp -o test -O2 -std=c++20
+/opt/homebrew/bin/g++-16 rand.cpp -o rand -O2 -std=c++20
+/opt/homebrew/bin/g++-16 sta.cpp -o sta -O2 -std=c++20
+/opt/homebrew/bin/g++-16 test.cpp -o test -O2 -std=c++20
 
 if [ $? -ne 0 ]; then
     echo "Compilation failed!"

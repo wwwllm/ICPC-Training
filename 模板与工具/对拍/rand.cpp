@@ -28,12 +28,11 @@ signed main()
 
 	while (t--)
 	{
-
-		int n = randINT(10, 50);
-		for (int i = 0; i < n; i++)
+		for (int i = 0; i < 6; i++)
 		{
-			cout << randINT(0, 100) << " \n"[i == n - 1];
+			cout << randINT(0, 20) << ' ';
 		}
+		cout << '\n';
 	}
 
 	return 0;
