@@ -9,64 +9,73 @@ void solve()
     string a, b;
     cin >> a >> b;
     a = ' ' + a, b = ' ' + b;
-    auto init = [&](string &a) -> vector<int>
+
+    auto calc = [&](string &a, string &b)
     {
-        int n = a.size();
-        vector<int> la(n + 1);
+        int n = a.size() - 1, m = b.size() - 1;
+        int be = 0, lst = 0;
+        vector<int> len;
+
+        for (int i = 1; i <= m; i++)
+        {
+            if (b[i] == 'W')
+            {
+                if (!be)
+                    be = i;
+                if (lst)
+                    len.push_back(i - lst - 1);
+                lst = i;
+            }
+        }
+
+        ranges::sort(len);
+        int k = len.size();
+        vector<int> pre(k + 1);
+        for (int i = 0; i < k; i++)
+            pre[i + 1] = pre[i] + len[i];
+
+        int la = 0;
         for (int i = 1; i <= n; i++)
-            if (a[i - 1] == 'W')
-                la[i] = i - 1;
+        {
+            if (a[i] == 'W')
+            {
+                la = i;
+                continue;
+            }
+
+            int ans = 0;
+            if (la)
+            {
+                int l = la, r = l + m;
+                if (lst)
+                    r = max(r, lst + i - 1);
+                ans = r - l + 1;
+            }
+            else if (!lst)
+            {
+                ans = 1;
+            }
             else
-                la[i] = la[i - 1];
-        return la;
+            {
+                ans = lst + i - be + 1;
+                int pos = ranges::lower_bound(len, i - 1) - len.begin();
+                int d = pre[k] - pre[pos];
+                ans -= d - (k - pos) * (i - 1);
+            }
+
+            cout << ans << " ";
+        }
+        cout << '\n';
     };
-    auto la = init(a), lb = init(b);
-    vector<int> cnta(n + 1), cntb(n + 1);
-    int lsta = 0, lstb = 0;
-    int bea = n + 1, beb = n + 1;
-    for (int i = 1; i <= n; i++)
-        if (a[i] == 'W')
-        {
-            lsta = i;
-            bea = min(bea, i);
-        }
-    for (int i = 1; i <= m; i++)
-        if (b[i] == 'W')
-        {
-            lstb = i;
-            beb = min(i, beb);
-        }
-    for (int i = 1; i <= n; i++)
-    {
-        if (a[i] == 'R')
-        {
-            
-        }
-    }
-    for (int i = 1; i <= m; i++)
-    {
-        if (b[i] == 'R')
-        {
-            
-        }
-    }
-    for (int i = 1; i <= n; i++)
-    {
-        if (cnta[i] != -1)
-            cout << cnta[i] << " ";
-    }
-    cout << '\n';
-    for (int i = 1; i <= m; i++)
-    {
-        if (cntb[i] != -1)
-            cout << cntb[i] << " ";
-    }
-    cout << '\n';
+
+    calc(a, b);
+    calc(b, a);
 }
+
 signed main()
 {
     ios::sync_with_stdio(0), cin.tie(0), cout.tie(0);
-    int t = 1;
+    int t;
     cin >> t;
     while (t--)
         solve();
